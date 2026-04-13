@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reel Price Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #14171f;
+      --card:      #1b1f2b;
+      --border:    #2a2f3d;
+      --accent:    #f5a623;
+      --accent2:   #e8891a;
+      --text:      #e8eaf0;
+      --muted:     #7a7f94;
+      --success:   #4ade80;
+      --radius:    14px;
+      --shadow:    0 4px 30px rgba(0,0,0,.45);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 70% 10%, rgba(245,166,35,.07) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(245,166,35,.05) 0%, transparent 60%);
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header-eyebrow {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      letter-spacing: 2px;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 40%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-sub {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* ── Card wrapper ───────────────────────────────── */
+    .calc-wrapper {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Input rows ─────────────────────────────────── */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .input-row:last-child { margin-bottom: 0; }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .num-input {
+      width: 100px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 12px;
+      text-align: center;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245,166,35,.15);
+    }
+
+    /* remove native number arrows */
+    .num-input::-webkit-inner-spin-button,
+    .num-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .num-input[type=number] { -moz-appearance: textfield; }
+
+    /* ── Toggle rows ────────────────────────────────── */
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-row:last-child { margin-bottom: 0; }
+
+    /* custom checkbox */
+    .custom-check {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 5px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      margin-top: 1px;
+      transition: background .2s, border-color .2s;
+    }
+
+    .custom-check:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .custom-check:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px; top: 2px;
+      width: 6px; height: 10px;
+      border: 2px solid #0d0f14;
+      border-top: none; border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .toggle-label { flex: 1; }
+    .toggle-title  { font-size: 13px; font-weight: 500; }
+    .toggle-desc   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* AI dropdown */
+    .ai-dropdown-wrap {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .ai-dropdown-wrap.visible { display: block; }
+
+    .ai-select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 10px 14px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f5a623' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .ai-select option { background: var(--card); }
+
+    /* ── Buttons ────────────────────────────────────── */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 14px 20px;
+      transition: transform .15s, opacity .15s, box-shadow .2s;
+      letter-spacing: .5px;
+    }
+
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0d0f14;
+      box-shadow: 0 4px 20px rgba(245,166,35,.3);
+    }
+
+    .btn-primary:hover { box-shadow: 0 6px 24px rgba(245,166,35,.45); }
+
+    .btn-reset {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+    }
+
+    .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+    /* ── Result card ────────────────────────────────── */
+    .result-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      animation: slideUp .35s ease;
+    }
+
+    .result-card.visible { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .breakdown-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breakdown-line:last-child { border-bottom: none; padding-bottom: 0; }
+    .breakdown-line .label { font-weight: 400; }
+    .breakdown-line .val   { font-weight: 600; color: var(--text); font-size: 14px; }
+
+    .total-block {
+      background: linear-gradient(135deg, rgba(245,166,35,.12), rgba(245,166,35,.04));
+      border: 1px solid rgba(245,166,35,.3);
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .total-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .total-amount {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 3.4rem);
+      letter-spacing: 1px;
+      color: #fff;
+      line-height: 1;
+    }
+
+    /* ── Tier badge ─────────────────────────────────── */
+    .tier-block {
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tier-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tier-info small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .tier-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* ── Footer ─────────────────────────────────────── */
+    footer {
+      margin-top: 28px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: .5px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="header-eyebrow">Video Production</p>
+    <h1>Reel Price<br>Calculator</h1>
+    <p class="header-sub">Enter your project details to get an instant quote</p>
+  </header>
+
+  <div class="calc-wrapper">
+
+    <!-- Services card -->
+    <div class="card">
+      <p class="section-label">Services</p>
+
+      <div class="input-row">
+        <div>
+          <div class="input-label">Filming Hours</div>
+          <div class="input-hint">40 € / hour</div>
+        </div>
+        <input class="num-input" type="number" id="filming" min="0" value="0" placeholder="0"/>
+      </div>
+
+      <div class="input-row">
+        <div>
+          <div class="input-label">Editing Hours</div>
+          <div class="input-hint">35 € / hour</div>
+        </div>
+        <input class="num-input" type="number" id="editing" min="0" value="0" placeholder="0"/>
+      </div>
+
+      <div class="input-row">
+        <div>
+          <div class="input-label">Distance (km)</div>
+          <div class="input-hint">0.50 € / km</div>
+        </div>
+        <input class="num-input" type="number" id="distance" min="0" value="0" placeholder="0"/>
+      </div>
+    </div>
+
+    <!-- Add-ons card -->
+    <div class="card">
+      <p class="section-label">Add-ons</p>
+
+      <div class="toggle-row">
+        <input class="custom-check" type="checkbox" id="drone"/>
+        <label class="toggle-label" for="drone">
+          <div class="toggle-title">🚁 Drone Usage</div>
+          <div class="toggle-desc">Aerial footage — flat fee +100 €</div>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <input class="custom-check" type="checkbox" id="ai"/>
+        <label class="toggle-label" for="ai">
+          <div class="toggle-title">🤖 AI Enhancement</div>
+          <div class="toggle-desc">AI-powered editing, upscaling & effects</div>
+          <div class="ai-dropdown-wrap" id="aiWrap">
+            <select class="ai-select" id="aiLevel">
+              <option value="0">— Select AI level —</option>
+              <option value="50">Light AI &nbsp;·&nbsp; +50 €</option>
+              <option value="100">Medium AI &nbsp;·&nbsp; +100 €</option>
+              <option value="150">Heavy AI &nbsp;·&nbsp; +150 €</option>
+            </select>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calculate()">Calculate Price</button>
+      <button class="btn btn-reset" onclick="resetAll()">↺ Reset</button>
+    </div>
+
+    <!-- Result -->
+    <div class="result-card" id="resultCard">
+      <p class="section-label">Breakdown</p>
+
+      <div class="breakdown" id="breakdown"></div>
+
+      <div class="total-block">
+        <div class="total-label">Total Price</div>
+        <div class="total-amount" id="totalDisplay">0 €</div>
+      </div>
+
+      <div class="tier-block" id="tierBlock">
+        <div class="tier-icon" id="tierIcon">🎬</div>
+        <div class="tier-info">
+          <small>Estimated Range</small>
+          <div class="tier-name" id="tierName">—</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>All prices are estimates · Actual quote may vary</footer>
+
+  <script>
+    // Show / hide AI dropdown
+    document.getElementById('ai').addEventListener('change', function() {
+      document.getElementById('aiWrap').classList.toggle('visible', this.checked);
+      if (!this.checked) document.getElementById('aiLevel').value = '0';
+    });
+
+    function calculate() {
+      const filming  = Math.max(0, parseFloat(document.getElementById('filming').value)  || 0);
+      const editing  = Math.max(0, parseFloat(document.getElementById('editing').value)  || 0);
+      const distance = Math.max(0, parseFloat(document.getElementById('distance').value) || 0);
+      const drone    = document.getElementById('drone').checked;
+      const aiChecked = document.getElementById('ai').checked;
+      const aiLevel  = aiChecked ? parseInt(document.getElementById('aiLevel').value) || 0 : 0;
+
+      const filmingCost  = filming  * 40;
+      const editingCost  = editing  * 35;
+      const transportCost = distance * 0.5;
+      const droneCost    = drone ? 100 : 0;
+      const aiCost       = aiLevel;
+
+      const total = filmingCost + editingCost + transportCost + droneCost + aiCost;
+
+      // Build breakdown lines
+      const lines = [
+        { label: `Filming  (${filming} h × 40 €)`,    val: filmingCost },
+        { label: `Editing  (${editing} h × 35 €)`,     val: editingCost },
+        { label: `Transport (${distance} km × 0.50 €)`, val: transportCost },
+      ];
+      if (drone)     lines.push({ label: 'Drone Usage (flat fee)',  val: droneCost });
+      if (aiCost > 0) lines.push({ label: `AI Enhancement (${aiLevelLabel(aiLevel)})`, val: aiCost });
+
+      const breakdownEl = document.getElementById('breakdown');
+      breakdownEl.innerHTML = lines.map(l =>
+        `<div class="breakdown-line">
+           <span class="label">${l.label}</span>
+           <span class="val">${fmt(l.val)}</span>
+         </div>`
+      ).join('');
+
+      document.getElementById('totalDisplay').textContent = fmt(total);
+
+      // Tier
+      let tier, icon;
+      if      (total <= 150) { tier = 'Basic Reel';    icon = '🎞️'; }
+      else if (total <= 300) { tier = 'Standard Reel'; icon = '🎬'; }
+      else if (total <= 500) { tier = 'Advanced Reel'; icon = '🎥'; }
+      else                   { tier = 'Premium Reel';  icon = '🏆'; }
+
+      document.getElementById('tierName').textContent = tier;
+      document.getElementById('tierIcon').textContent = icon;
+
+      const card = document.getElementById('resultCard');
+      card.classList.remove('visible');
+      void card.offsetWidth; // force reflow → restart animation
+      card.classList.add('visible');
+    }
+
+    function resetAll() {
+      ['filming','editing','distance'].forEach(id => document.getElementById(id).value = 0);
+      document.getElementById('drone').checked = false;
+      document.getElementById('ai').checked    = false;
+      document.getElementById('aiLevel').value = '0';
+      document.getElementById('aiWrap').classList.remove('visible');
+      document.getElementById('resultCard').classList.remove('visible');
+    }
+
+    function fmt(n) {
+      return n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function aiLevelLabel(val) {
+      return val === 50 ? 'Light' : val === 100 ? 'Medium' : 'Heavy';
+    }
+  </script>
+</body>
+</html>
